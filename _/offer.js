@@ -86,25 +86,36 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   lb.addEventListener('click', (e) => { if (e.target.classList?.contains('lb__slide') && !e.target.classList.contains('lb__slide--plan')) lb.close(); });
 }
 
-/* ---------- інтер'єр: сцена + мініатюри ---------- */
-const stage = document.querySelector('.stage__main');
-if (stage) {
-  const pic = stage.querySelector('img');
-  const thumbs = [...document.querySelectorAll('.thumb')];
-  const show = (t) => {
-    if (t.getAttribute('aria-pressed') === 'true') return;
-    thumbs.forEach((x) => x.setAttribute('aria-pressed', x === t));
-    const swap = () => {
-      pic.srcset = t.dataset.srcset; pic.src = t.dataset.src; pic.alt = t.dataset.alt;
-      stage.dataset.i = t.dataset.i; stage.dataset.full = t.dataset.full;
-      stage.classList.toggle('is-portrait', t.dataset.portrait === '1');
-      pic.decode().catch(() => {}).finally(() => stage.classList.remove('is-swapping'));
-    };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
-    stage.classList.add('is-swapping');
-    setTimeout(swap, 220);
+/* ---------- інтер'єр: горизонтальна галерея (scroll-snap + кнопки) ---------- */
+for (const car of document.querySelectorAll('.car')) {
+  const track = car.querySelector('.car__track');
+  const slides = [...track.children];
+  const btns = [...car.querySelectorAll('.car__btn')];
+  const status = car.querySelector('[role="status"]');
+  let target = null, settled = 0;
+  const start = () => parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+  const pos = (i) => slides[i].offsetLeft - track.offsetLeft - start();
+  const nearest = () => {
+    const x = track.scrollLeft; let best = 0;
+    slides.forEach((s, i) => { if (Math.abs(pos(i) - x) < Math.abs(pos(best) - x)) best = i; });
+    return best;
   };
-  thumbs.forEach((t) => t.addEventListener('click', () => show(t)));
+  const atEnd = () => track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+  const sync = () => {
+    const i = atEnd() ? slides.length - 1 : nearest();
+    btns.forEach((b) => { b.disabled = +b.dataset.dir < 0 ? track.scrollLeft <= 2 : atEnd(); });
+    if (i !== settled) { status.textContent = `Кадр ${i + 1} з ${slides.length}`; settled = i; }
+    target = null;
+  };
+  btns.forEach((b) => b.addEventListener('click', () => {
+    if (atEnd() && +b.dataset.dir > 0) return;
+    const from = target ?? nearest();
+    target = Math.max(0, Math.min(slides.length - 1, from + +b.dataset.dir));
+    track.scrollTo({ left: pos(target) });
+  }));
+  if ('onscrollend' in window) track.addEventListener('scrollend', sync);
+  else { let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(sync, 120); }); }
+  btns.forEach((b) => { b.disabled = +b.dataset.dir < 0 || atEnd(); });
 }
 
 /* ---------- перемикач «Холи / Вікна / …» ---------- */
