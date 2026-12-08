@@ -132,7 +132,7 @@ svg[aria-hidden] { width: 1.15em; height: 1.15em; flex: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* ---------- квартира: лід на всю ширину, групи, планування + площі, басейн ---------- */
-.offer { padding-top: clamp(2.5rem, 5vw, 4rem); }
+.offer { padding-top: clamp(2rem, 4vw, 3rem); }
 .offer__intro { color: var(--muted); margin: clamp(2.5rem, 5vw, 3.5rem) 0 1.25rem; }
 .groups { display: grid; gap: 2rem clamp(2rem, 4vw, 3.5rem); border-top: 1px solid var(--line); padding-top: 1.75rem; }
 @media (min-width: 760px) { .groups { grid-template-columns: repeat(var(--n, 3), 1fr); } }
