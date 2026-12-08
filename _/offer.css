@@ -9,7 +9,7 @@
 @font-face { font-family: 'History'; src: url('fonts/historypro.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 :root {
-  --ground: #FDFDFC;
+  --ground: #fff;
   --tint: #F3F4F7;
   --ink: #23272A;
   --ink-2: #4F5654;
@@ -29,9 +29,6 @@
 
 /* Тема ФБ29Б (бренд-бук сайту ZARS-site/DESIGN.md): іржа #913814 лише для полів, для тексту на білому #8A3512;
    темно-коричневі смуги; Montserrat для тексту, History Pro лише великими літерами з розрядкою. */
-/* ФБ29 (квартири й пентхаус): чисто білий фон сторінки */
-[data-theme="fb29"] { --ground: #fff; }
-
 [data-theme="fb29b"] {
   --tint: #F5F2F0;
   --line: #E6DFDA;
